@@ -366,7 +366,7 @@ function toPh(c){if(!c)return;const tmp=document.createElement('div');tmp.innerH
 function askBox(msg,def,isC){return new Promise(res=>{const sv=getSelection(),rg=sv.rangeCount?sv.getRangeAt(0).cloneRange():null;const d=document.createElement('dialog');d.className='dlg';d.style.width='min(380px,92vw)';d.innerHTML='<div class="am" style="margin-bottom:8px;font-size:13px;white-space:pre-line"></div>'+(isC?'':'<input>')+'<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button type="button" data-c>বাতিল</button><button type="button" data-o style="background:var(--ac);color:#06201c">ঠিক আছে</button></div>';d.querySelector('.am').textContent=msg;const inp=d.querySelector('input');if(inp)inp.value=def==null?'':def;let done=0;const fin=v=>{if(done)return;done=1;d.close();d.remove();try{ed.focus();if(rg){const g=getSelection();g.removeAllRanges();g.addRange(rg)}}catch(e){}res(v)};d.querySelector('[data-o]').onclick=()=>fin(isC?true:inp.value);d.querySelector('[data-c]').onclick=()=>fin(isC?false:null);d.addEventListener('cancel',e=>{e.preventDefault();fin(isC?false:null)});if(inp)inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();fin(inp.value)}};document.body.append(d);d.showModal();if(inp){inp.focus();inp.select()}})}
 const askP=(m,d)=>askBox(m,d,0),askC=m=>askBox(m,0,1);
 let B;try{B=JSON.parse(localStorage.bw||'null')}catch(e){B=null}
-if(!validBook(B)){if(B)console.warn('localStorage-এর বইটি বৈধ নয়, ডিফল্ট বই খোলা হচ্ছে');B={title:'আমার বই',ch:[{id:1,t:'প্রথম অধ্যায়',h:revBlock(1)+'<p data-ph="এখানে লিখুন…"></p>'}],cur:1,fs:11,uurl:'',pass:'',fid:''}}else{B.ch.forEach(c=>c.h=sanitizeHtml(c.h))}
+if(!validBook(B)){if(B)console.warn('localStorage-এর বইটি বৈধ নয়, ডিফল্ট বই খোলা হচ্ছে');B={title:'আমার বই',ch:[{id:1,t:'Day-1',h:revBlock(1)+'<p data-ph="এখানে লিখুন…"></p>'}],cur:1,fs:11,uurl:'',pass:'',fid:''}}else{B.ch.forEach(c=>c.h=sanitizeHtml(c.h))}
 let dirty=0,rng=null,editM=null,tk=null,tc=null,pend=null;
 const cur=()=>B.ch.find(c=>c.id==B.cur)||B.ch[0];
 function toast(m){const t=$('#tt');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2800)}
@@ -383,7 +383,7 @@ d.onclick=e=>{if(e.target.tagName=='I'){askC('"'+c.t+'" মুছবেন?').th
 d.ondblclick=async()=>{const n=await askP('অধ্যায়ের নাম',c.t);if(n)c.t=n;const dn=await askP('Day নম্বর (JSON-এ "day" হবে)',c.dn||i+1);if(dn!==null&&dn.trim()!==''){const v=parseInt(dn,10);if(v>0)c.dn=v;else toast('Day নম্বর সংখ্যা হতে হবে')}list();persist()};
 d.ondragstart=e=>e.dataTransfer.setData('x-ch',i);d.ondragover=e=>{if(e.dataTransfer.types.includes('x-ch'))e.preventDefault()};
 d.ondrop=e=>{const f=e.dataTransfer.getData('x-ch');if(f==='')return;e.preventDefault();e.stopPropagation();saveCur();B.ch.splice(i,0,B.ch.splice(+f,1)[0]);list();persist()};l.append(d)})}
-$('#addc').onclick=()=>{saveCur();const id=Date.now(),n=B.ch.length+1;B.ch.push({id,t:n+' নং অধ্যায়',h:revBlock(nextDay())+'<p data-ph="এখানে লিখুন…"></p>'});openChapter(id,1)};
+$('#addc').onclick=()=>{saveCur();const id=Date.now(),n=Math.max(nextDay(),B.ch.length+1,...B.ch.map(c=>{const m=/^Day-(\d+)$/i.exec(c.t||'');return m?+m[1]+1:0}));B.ch.push({id,t:'Day-'+n,dn:n,h:revBlock(n)+'<p data-ph="এখানে লিখুন…"></p>'});openChapter(id,1)};
 /* toolbar */
 const T=$('#top');
 function btn(l,f,c){const b=document.createElement('button');b.innerHTML=l;b.className=c||'';b.onmousedown=e=>e.preventDefault();b.onclick=e=>{f(e);setTimeout(syncUI)};PN.append(b);return b}
