@@ -374,7 +374,7 @@ function setMg(){const m=B.mg==null?20:B.mg,mb=B.pn=='off'?m:Math.max(m,12);ed.s
 function setLh(){let v=B.lh==null?1:+B.lh;if(!(v>0)||v>1)v=1;B.lh=v;ed.style.setProperty('--lh',v);ed.style.setProperty('--fs',(B.fs||11)+'pt');ed.style.setProperty('--ps',(B.ps==null?.3:B.ps)+'em');const s=$('#lh');if(s)s.value=String(v);const z=$('#fz');if(z)z.value=String(B.fs||11);const g=$('#pg');if(g)g.value=String(B.ps==null?0.3:B.ps)}
 function setPage(){ed.className='plain';setLh();setMg();setZoom(B.zoom||100)}
 function migHl(){ed.querySelectorAll('.dz-hl').forEach(d=>{const b=d.querySelector('b');if(b&&b.textContent.trim()==='গুরুত্বপূর্ণ:')b.textContent='নোট:';if(!b)return;let t='';let n=b.nextSibling;const after=[];while(n){after.push(n);if(!(n.classList&&n.classList.contains('dzx')))t+=(n.textContent||'');n=n.nextSibling}t=t.replace(/\u200b/g,'').trim().replace(/^এখানে লিখুন…\s*/,'').trim();after.forEach(x=>x.remove());d.append(document.createTextNode(t?' '+t:' '))})}
-function openChapter(id){saveCur();B.cur=id;toPh(cur());ed.innerHTML=cur().h;migHl();unnestTables();phTog();reMath();rfs(1);resetH();list();persist()}
+function openChapter(id,skipSave){if(!skipSave)saveCur();B.cur=id;toPh(cur());ed.innerHTML=cur().h;migHl();unnestTables();phTog();reMath();rfs(1);resetH();list();persist()}
 function list(){const l=$('#cl');l.innerHTML='';B.ch.forEach((c,i)=>{const d=document.createElement('div');d.className='ci'+(c.id==B.cur?' on':'');d.draggable=true;
 d.innerHTML=`<span>${c.dn||i+1}. ${esc(c.t)}</span><i title="মুছুন">✕</i>`;
 d.onclick=e=>{if(e.target.tagName=='I'){if(B.ch.length<2)return toast('অন্তত একটি অধ্যায় থাকতে হবে');askC('"'+c.t+'" মুছবেন?').then(ok=>{if(ok){B.ch.splice(i,1);if(B.cur==c.id)B.cur=B.ch[0].id;ed.innerHTML=cur().h;reMath();list();persist()}})}else openChapter(c.id)};
@@ -699,7 +699,7 @@ function impDay(d){const t=d.title||('Day-'+(d.day||''));let h='';
 h+='<table><tr>'+hd.map(x=>'<th>'+esc(String(x))+'</th>').join('')+'</tr>'+(tp.items||[]).map(i=>{const r=Array.isArray(i)?i:[i.q,i.a,i.ex];return'<tr>'+hd.map((_,k)=>'<td>'+esc(String(r[k]==null?'':r[k]))+'</td>').join('')+'</tr>'}).join('')+'</table>';
 (tp.notes||[]).filter(n=>String(n).trim()).forEach(n=>h+='<div class="dz dz-hl">➤ <b>নোট:</b> '+esc(String(n))+'</div>')});
 h+='<p><br></p>';saveCur();let c=B.ch.find(x=>x.t===t&&!emptyCh(x))||(d.day>0&&B.ch[d.day-1]&&emptyCh(B.ch[d.day-1])?B.ch[d.day-1]:null)||(B.ch.length===1&&emptyCh(B.ch[0])?B.ch[0]:null);
-if(c){c.t=t;c.h=h;if(d.day>0)c.dn=d.day;openChapter(c.id)}else{const id=Date.now()+Math.floor(Math.random()*1000);B.ch.push({id,t,h,dn:d.day>0?d.day:undefined});openChapter(id)}toast('Day JSON ইমপোর্ট হয়েছে: '+t)}
+if(c){c.t=t;c.h=h;if(d.day>0)c.dn=d.day;openChapter(c.id,1)}else{const id=Date.now()+Math.floor(Math.random()*1000);B.ch.push({id,t,h,dn:d.day>0?d.day:undefined});openChapter(id,1)}toast('Day JSON ইমপোর্ট হয়েছে: '+t)}
 /* paste: keep structure, drop foreign styles */
 function cleanHtml(h){const d=new DOMParser().parseFromString(h,'text/html'),OK=new Set(['P','UL','OL','LI','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','BR','B','STRONG','I','EM','U','SUP','SUB','BLOCKQUOTE','IMG','H1','H2','H3','A']),BL=/^(P|DIV|TABLE|UL|OL|H[1-6]|BLOCKQUOTE)$/;
 d.querySelectorAll('script,style,meta,link,title,iframe,object,colgroup,col,svg').forEach(x=>x.remove());
