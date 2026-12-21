@@ -301,7 +301,7 @@ table+table{margin-top:0}
 </style></head><body translate="no" class="notranslate">
 <div id="top"></div>
 <div id="main"><div id="side"><input id="q" placeholder="সব অধ্যায়ে খুঁজুন…"><div id="res"></div>
-<div style="padding:0 8px"><button id="addc" style="width:100%;background:var(--ac);border:0;border-radius:5px;padding:6px;font-weight:700">+ নতুন অধ্যায়</button></div>
+<div style="padding:0 8px"><button id="addc" style="width:100%;background:var(--ac);border:0;border-radius:5px;padding:6px;font-weight:700">+ নতুন অধ্যায়</button><button id="addm" style="width:100%;margin-top:6px;background:#e9b44c;border:0;border-radius:5px;padding:6px;font-weight:700;color:#222">+ নতুন গণিত অধ্যায়</button></div>
 <div id="cl"></div><div id="st">প্রস্তুত</div></div>
 <div id="wrap"><div id="emp"><b>কোনো অধ্যায় নেই</b><span>নতুন অধ্যায় বানান, অথবা ড্রাইভ বা JSON ফাইল থেকে লোড করুন</span><div class="eb"><button id="emn" type="button">+ নতুন অধ্যায়</button><button id="emd" type="button">☁ ড্রাইভ থেকে</button><button id="emj" type="button">📂 JSON ফাইল থেকে</button></div></div><div id="zw"><div id="pgw"><div id="ed" contenteditable="true" spellcheck="false"></div></div></div></div></div>
 <div id="zb"><button id="zo" title="ছোট করুন">−</button><input type="range" id="zr" min="30" max="250" step="5" title="জুম (Ctrl + মাউস হুইলও চলে)"><button id="zi" title="বড় করুন">+</button><button id="zv" title="১০০% এ ফিরুন">100%</button><button id="zf" title="পেজ স্ক্রিনের প্রস্থে মেলান">⤢ প্রস্থ</button></div>
@@ -356,7 +356,8 @@ table+table{margin-top:0}
 <input type="file" id="fi" accept="image/*" hidden>
 <script>
 const $=s=>document.querySelector(s),ed=$('#ed'),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function revBlock(n){return '<div class="dz dz-rev"><span>Day-'+n+'</span><span class="rv"><span>Revision: </span>'+'<span class="bx">&#8203;</span>'.repeat(10)+'</span></div>'}
+const isM=c=>!!c&&(c.k==='math'||/-math$/i.test(c.t||''));
+function revBlock(n,m){return '<div class="dz dz-rev"><span>Day-'+n+(m?'-Math':'')+'</span><span class="rv"><span>Revision: </span>'+'<span class="bx">&#8203;</span>'.repeat(10)+'</span></div>'}
 function validBook(d){return d&&typeof d==='object'&&Array.isArray(d.ch)&&d.ch.every(c=>c&&typeof c.id!=='undefined'&&typeof c.t==='string'&&typeof c.h==='string')}
 function sanitizeHtml(h){try{const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,iframe,object,embed,form,svg,meta,link,base').forEach(x=>x.remove());d.querySelectorAll('*').forEach(x=>{[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/^(href|src)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))x.removeAttribute(a.name)})});return d.body.innerHTML}catch(e){return h}}
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -383,7 +384,8 @@ d.onclick=e=>{if(e.target.tagName=='I'){askC('"'+c.t+'" মুছবেন?').th
 d.ondblclick=async()=>{const n=await askP('অধ্যায়ের নাম',c.t);if(n)c.t=n;const dn=await askP('Day নম্বর (JSON-এ "day" হবে)',c.dn||i+1);if(dn!==null&&dn.trim()!==''){const v=parseInt(dn,10);if(v>0)c.dn=v;else toast('Day নম্বর সংখ্যা হতে হবে')}list();persist()};
 d.ondragstart=e=>e.dataTransfer.setData('x-ch',i);d.ondragover=e=>{if(e.dataTransfer.types.includes('x-ch'))e.preventDefault()};
 d.ondrop=e=>{const f=e.dataTransfer.getData('x-ch');if(f==='')return;e.preventDefault();e.stopPropagation();saveCur();B.ch.splice(i,0,B.ch.splice(+f,1)[0]);list();persist()};l.append(d)})}
-$('#addc').onclick=()=>{saveCur();const id=Date.now(),n=Math.max(nextDay(),B.ch.length+1,...B.ch.map(c=>{const m=/^Day-(\d+)$/i.exec(c.t||'');return m?+m[1]+1:0}));B.ch.push({id,t:'Day-'+n,dn:n,h:revBlock(n)+'<p data-ph="এখানে লিখুন…"></p>'});openChapter(id,1)};
+function addCh(m){saveCur();const id=Date.now(),same=B.ch.filter(c=>isM(c)==m),n=Math.max(nextDay(m),same.length+1,...same.map(c=>{const x=/^Day-(\d+)(?:-Math)?$/i.exec(c.t||'');return x?+x[1]+1:0}));B.ch.push({id,t:'Day-'+n+(m?'-Math':''),dn:n,k:m?'math':undefined,h:revBlock(n,m)+'<p data-ph="এখানে লিখুন…"></p>'});openChapter(id,1)}
+$('#addc').onclick=()=>addCh(false);$('#addm').onclick=()=>addCh(true);
 /* toolbar */
 const T=$('#top');
 function btn(l,f,c){const b=document.createElement('button');b.innerHTML=l;b.className=c||'';b.onmousedown=e=>e.preventDefault();b.onclick=e=>{f(e);setTimeout(syncUI)};PN.append(b);return b}
@@ -494,10 +496,10 @@ if(!j.ok)throw Error(j.error==='bad_pass'?'পাসকোড ভুল':(j.erro
 function emptyCh(c){const x=document.createElement('div');x.innerHTML=c.h||'';x.querySelectorAll('.dz-rev').forEach(r=>r.remove());return !x.querySelector('table,img,.math,.dz')&&!x.textContent.trim()}
 let upBusy=0;
 async function up(){if(upBusy)return;upBusy=1;try{persist();const seen=new Set(),saved=[];
-for(let i=0;i<B.ch.length;i++){if(emptyCh(B.ch[i]))continue;const o=dayObj(B.ch[i],B.ch[i].dn||i+1),key=JSON.stringify({title:o.title,topics:o.topics});if(seen.has(key))continue;seen.add(key);const name='day'+(B.ch[i].dn||i+1)+'.json';$('#st').textContent='ড্রাইভে সেভ হচ্ছে… '+name;const j=await gas({action:'save',name,content:JSON.stringify(o,null,2),overwrite:true});if(!j.id)throw Error('সেভ হয়নি — স্ক্রিপ্টের উত্তর অসম্পূর্ণ');saved.push(name)}
+for(let i=0;i<B.ch.length;i++){if(emptyCh(B.ch[i]))continue;const o=dayObj(B.ch[i],B.ch[i].dn||i+1),key=JSON.stringify({title:o.title,topics:o.topics});if(seen.has(key))continue;seen.add(key);const name=dayFile(B.ch[i],B.ch[i].dn||i+1);$('#st').textContent='ড্রাইভে সেভ হচ্ছে… '+name;const j=await gas({action:'save',name,content:JSON.stringify(o,null,2),overwrite:true});if(!j.id)throw Error('সেভ হয়নি — স্ক্রিপ্টের উত্তর অসম্পূর্ণ');saved.push(name)}
 if(!saved.length)throw Error('সেভ করার মতো লেখা নেই — অধ্যায় খালি');
 dirty=0;$('#st').textContent='ড্রাইভে সেভ হয়েছে ✓';toast('ড্রাইভে '+saved.length+'টি Day JSON সেভ হয়েছে')}catch(e){toast(e.message);$('#st').textContent='ড্রাইভে সেভ হয়নি'}finally{upBusy=0}}
-async function dn(){try{const j=await gas({action:'list'});if(!j.files)throw Error('স্ক্রিপ্টের উত্তর অসম্পূর্ণ — ডেপ্লয় সেটিংস দেখুন');const fs=j.files.filter(f=>/^day\d+\.json$/i.test(f.name)).sort((a,b)=>parseInt(a.name.slice(3))-parseInt(b.name.slice(3)));if(!fs.length)return toast('ড্রাইভে কোনো Day JSON নেই');
+async function dn(){try{const j=await gas({action:'list'});if(!j.files)throw Error('স্ক্রিপ্টের উত্তর অসম্পূর্ণ — ডেপ্লয় সেটিংস দেখুন');const fs=j.files.filter(f=>/^day_?\d+(_math)?\.json$/i.test(f.name)).sort((a,b)=>{const g=n=>+/\d+/.exec(n)[0],m=n=>/math/i.test(n)?1:0;return g(a.name)-g(b.name)||m(a.name)-m(b.name)});if(!fs.length)return toast('ড্রাইভে কোনো Day JSON নেই');
 const seen=new Set(),items=[];for(const f of fs){try{const r=await gas({action:'read',id:f.id}),o=JSON.parse(r.content),key=JSON.stringify({title:o.title,topics:o.topics});if(seen.has(key))continue;seen.add(key);items.push({name:f.name,data:o})}catch(e){items.push({name:f.name,id:f.id})}}
 pickDay(items)}catch(e){toast(e.message)}}
 function pickDay(fs){let d=$('#pkd');if(!d){d=document.createElement('dialog');d.id='pkd';d.className='dlg';document.body.append(d)}
@@ -700,9 +702,10 @@ else if(y.classList.contains('dz-basic')){const t=basicText(y);if(t)pendTexts.pu
 if(pendTitle&&(pendTexts.length||pendNotes.length)){tops.push({title:pendTitle,icon:'📖',text:pendTexts.join('\n'),columns:2,headers:['প্রশ্ন','উত্তর'],items:[],notes:pendNotes})}else if(last){last.notes.push(...pendNotes);if(pendTexts.length)last.text=[last.text,...pendTexts].filter(Boolean).join('\n')}else tops.push(last={title:pendTitle||'নতুন টপিক',icon:'📖',text:pendTexts.join('\n'),columns:2,headers:['প্রশ্ন','উত্তর'],items:[],notes:[...pre,...pendNotes]});
 tops.forEach(t=>{if(!t.text)delete t.text});
 if(pre.length&&fl.some(y=>y.tagName=='TABLE'))tops[0].notes.unshift(...pre);
-return{day,title:c.t,topics:tops}}
-function expDay(){saveCur();const c=cur();if(!c)return toast('এক্সপোর্ট করার মতো অধ্যায় নেই');const day=c.dn||B.ch.indexOf(c)+1;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dayObj(c,day),null,2)],{type:'application/json'}));a.download='day'+day+'.json';a.click()}
-function impDay(d){const t=d.title||('Day-'+(d.day||''));let h='';
+return Object.assign({day,title:c.t},isM(c)?{type:'math'}:{},{topics:tops})}
+const dayFile=(c,day)=>isM(c)?'day_'+day+'_math.json':'day'+day+'.json';
+function expDay(){saveCur();const c=cur();if(!c)return toast('এক্সপোর্ট করার মতো অধ্যায় নেই');const day=c.dn||B.ch.indexOf(c)+1;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dayObj(c,day),null,2)],{type:'application/json'}));a.download=dayFile(c,day);a.click()}
+function impDay(d){const m0=d.type==='math'||/-math$/i.test(d.title||''),t=d.title||('Day-'+(d.day||'')+(m0?'-Math':''));let h='';
 (d.topics||[]).forEach((tp,ti)=>{h+='<div class="dz dz-sub"><span class="n">'+bn(ti+1)+'</span><span>'+esc(tp.title||('টপিক '+(ti+1)))+'</span><span class="g">★★★</span></div>';if(tp.text)h+='<div class="dz dz-basic"><b>বেসিক টীকা:</b><div class="bt">'+esc(String(tp.text)).replace(/\n/g,'<br>')+'</div></div>';const hd00=Array.isArray(tp.headers)?tp.headers.slice():['প্রশ্ন','উত্তর'],mk=mkDec(hd00[0]);if(mk)hd00[0]=mk.h;const its=Array.isArray(tp.items)?tp.items:[],oo=mk&&mk.o,hd0=hd00,hd=(tp.columns>=3||its.some(i=>i&&i.ex!=null))&&hd0.length<3?[...hd0,'উদাহরণ']:hd0,td=v=>'<td>'+esc(String(v==null?'':v))+'</td>';
 if(oo&&oo.t==='p'&&oo.c>=2&&oo.c%2===0&&Number.isInteger(oo.r)&&oo.r>=0&&its.length+(Array.isArray(oo.e)?oo.e.length:0)===oo.c/2*oo.r&&its.every(i=>i&&!Array.isArray(i)&&typeof i==='object')){const cc=oo.c,R=oo.r,hf=[];for(let k=0;k<cc;k++)hf.push(k===0?hd0[0]:k===1?hd0[1]:(Array.isArray(oo.h)&&oo.h[k-2]!=null?oo.h[k-2]:(k%2?hd0[1]:hd0[0])));
 h+='<table><tr>'+hf.map(x=>'<th>'+esc(String(x==null?'':x))+'</th>').join('')+'</tr>';const ex=new Set(Array.isArray(oo.e)?oo.e:[]),full=[];let qi=0;for(let n=0;n<cc/2*R;n++)full.push(ex.has(n)?{}:(its[qi++]||{}));for(let r=0;r<R;r++){h+='<tr>';for(let k=0;k<cc;k++){const it=full[(k>>1)*R+r]||{};h+=td(k%2?it.a:it.q)}h+='</tr>'}h+='</table>'}
@@ -710,9 +713,9 @@ else if(oo&&oo.t==='l'&&oo.c>=2&&its.every(i=>i&&!Array.isArray(i)&&typeof i==='
 else{h+='<table><tr>'+hd.map(x=>'<th>'+esc(String(x))+'</th>').join('')+'</tr>'+its.map(i=>{let r=Array.isArray(i)?i:[i.q,i.a,i.ex];if(!Array.isArray(i)&&hd.length>3&&typeof i.ex==='string'){const p=i.ex.split(' | '),n=hd.length-2;while(p.length>n)p.splice(n-1,2,p[n-1]+' | '+p[n]);r=[i.q,i.a,...p]}return'<tr>'+hd.map((_,k)=>td(r[k])).join('')+'</tr>'}).join('')+'</table>'}
 
 (tp.notes||[]).filter(n=>String(n).trim()).forEach(n=>h+='<div class="dz dz-hl">➤ <b>নোট:</b> '+esc(String(n))+'</div>')});
-h+='<p><br></p>';saveCur();let c=B.ch.find(x=>x.t===t&&!emptyCh(x))||(d.day>0&&B.ch[d.day-1]&&emptyCh(B.ch[d.day-1])?B.ch[d.day-1]:null)||(B.ch.length===1&&emptyCh(B.ch[0])?B.ch[0]:null);
-let rv='';if(c&&!emptyCh(c)){const x=document.createElement('div');x.innerHTML=c.h||'';const r=x.querySelector('.dz-rev');rv=r?r.outerHTML:''}else rv=revBlock(d.day>0?d.day:nextDay());h=rv+h;
-if(c){c.t=t;c.h=h;if(d.day>0)c.dn=d.day;openChapter(c.id,1)}else{const id=Date.now()+Math.floor(Math.random()*1000);B.ch.push({id,t,h,dn:d.day>0?d.day:undefined});openChapter(id,1)}toast('Day JSON ইমপোর্ট হয়েছে: '+t)}
+h+='<p><br></p>';saveCur();let c=B.ch.find(x=>x.t===t&&!emptyCh(x))||(!m0&&d.day>0&&B.ch[d.day-1]&&emptyCh(B.ch[d.day-1])&&!isM(B.ch[d.day-1])?B.ch[d.day-1]:null)||(B.ch.length===1&&emptyCh(B.ch[0])?B.ch[0]:null);
+let rv='';if(c&&!emptyCh(c)){const x=document.createElement('div');x.innerHTML=c.h||'';const r=x.querySelector('.dz-rev');rv=r?r.outerHTML:''}else rv=revBlock(d.day>0?d.day:nextDay(m0),m0);h=rv+h;
+if(c){c.t=t;c.h=h;c.k=m0?'math':undefined;if(d.day>0)c.dn=d.day;openChapter(c.id,1)}else{const id=Date.now()+Math.floor(Math.random()*1000);B.ch.push({id,t,h,dn:d.day>0?d.day:undefined,k:m0?'math':undefined});openChapter(id,1)}toast('Day JSON ইমপোর্ট হয়েছে: '+t)}
 /* paste: keep structure, drop foreign styles */
 function cleanHtml(h){const d=new DOMParser().parseFromString(h,'text/html'),OK=new Set(['P','UL','OL','LI','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','BR','B','STRONG','I','EM','U','SUP','SUB','BLOCKQUOTE','IMG','H1','H2','H3','A']),BL=/^(P|DIV|TABLE|UL|OL|H[1-6]|BLOCKQUOTE)$/;
 d.querySelectorAll('script,style,meta,link,title,iframe,object,colgroup,col,svg').forEach(x=>x.remove());
@@ -822,8 +825,8 @@ D.forEach((d,i)=>d.pages.forEach((pg,j)=>{h+='<div class="pp"><div class="pbd">'
 p.innerHTML=h;document.title=(all?B.title:cur().t)||'Book Writer';addEventListener('afterprint',()=>document.title='Book Writer',{once:true});setTimeout(()=>{try{print()}catch(e){}toast('প্রিন্ট ডায়ালগ না খুললে উপরের Export → PDF ব্যবহার করুন — বই প্রস্তুত আছে')},200)}
 showTab(B.tab==4?0:(B.tab||0));
 /* design block insert (no nesting) */
-function nextDay(){let mx=0;const f=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.dz-rev>span:first-child').forEach(x=>{const m=dig(x.textContent).match(/\d+/);if(m)mx=Math.max(mx,+m[0])})};B.ch.forEach(c=>{if(c!==cur())f(c.h)});f(clean());return mx+1}
-function insDz(v){pre();const H=v=='rev'?DZ.rev.replace('Day-11','Day-'+nextDay()):DZ[v],w=document.createElement('div');w.innerHTML=H;const node=w.firstElementChild,s=getSelection();let inside=0;
+function nextDay(M){M=!!M;let mx=0;const f=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.dz-rev>span:first-child').forEach(x=>{if(/math/i.test(x.textContent)!==M)return;const m=dig(x.textContent).match(/\d+/);if(m)mx=Math.max(mx,+m[0])})};B.ch.forEach(c=>{if(c!==cur())f(c.h)});f(clean());return mx+1}
+function insDz(v){pre();const H=v=='rev'?DZ.rev.replace('Day-11','Day-'+nextDay(isM(cur()))+(isM(cur())?'-Math':'')):DZ[v],w=document.createElement('div');w.innerHTML=H;const node=w.firstElementChild,s=getSelection();let inside=0;
 if(v=='basic'){let sub=null;if(s.rangeCount&&ed.contains(s.anchorNode)){const n=s.anchorNode,e=n.nodeType==1?n:n.parentElement;sub=e.closest('.dz-sub');if(!sub){const tb=topBlock(e);if(tb&&tb.previousElementSibling&&tb.previousElementSibling.classList.contains('dz-sub'))sub=tb.previousElementSibling}}
 if(!sub){toast('বেসিক টীকা শুধু নম্বর সাব-হেডিংয়ের নিচেই বসানো যাবে');return}sub.after(node)}
 else if(!s.rangeCount||!ed.contains(s.anchorNode))ed.append(node);
