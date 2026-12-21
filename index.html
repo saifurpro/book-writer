@@ -249,7 +249,7 @@ h1.hd-boxed{background:#1f3a5f;color:#fff;padding:10px 16px;border-radius:6px}h2
 .dz-rev .bx{display:inline-block;width:9mm;height:8mm;border:1px solid var(--dk);margin-left:-1px;text-align:center;line-height:8mm}
 #ed img,#pr .chp img{max-height:230mm;max-width:100%;width:auto;height:auto}
 .katex-display>.katex{white-space:normal}.math{max-width:100%}
-.katex .brahmic_fallback,.katex .cjk_fallback,.katex .hangul_fallback{font-family:SolaimanLipi,'Noto Serif Bengali',serif;font-size:.82645em;line-height:1}
+.katex{font-weight:inherit}.katex .brahmic_fallback,.katex .cjk_fallback,.katex .hangul_fallback{font-family:SolaimanLipi,'Noto Serif Bengali',serif;font-size:.82645em;line-height:1}
 @media print{html,body{overflow:visible!important}body{display:block!important}}
 #tabs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#tabs .tab{border-radius:5px 5px 0 0;padding:5px 16px;font-weight:700}
 .tp{display:none;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 0;border-top:1px solid var(--ln);min-height:47px}
@@ -462,7 +462,7 @@ function fixTex(t){
    out+='\\text{'+lead+run.replace(/([{}%#&_])/g,'\\$1')+trail+'}';i=j;continue}
   out+=t[i];i++}
  return out}
-function rnd(t,d){try{return katex.renderToString(fixTex(t),{displayMode:d,throwOnError:false})}catch(e){return esc(t)}}
+function rnd(t,d){try{return katex.renderToString(fixTex(t).replace(/\\frac(?![a-zA-Z])/g,'\\dfrac'),{displayMode:d,throwOnError:false})}catch(e){return esc(t)}}
 function reMath(){ed.querySelectorAll('.math').forEach(m=>{if(m.dataset.t!=null)m.innerHTML=rnd(m.dataset.t,m.dataset.d=='1')})}
 function pv(){$('#mp').innerHTML=rnd($('#tex').value,$('#dm').checked)}
 $('#tex').oninput=pv;$('#dm').onchange=pv;
