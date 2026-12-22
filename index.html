@@ -306,6 +306,11 @@ table+table{margin-top:0}
 #cpop .cok{background:var(--ac);color:#06201c;border:0;border-radius:5px;padding:5px 14px;font-weight:700;cursor:pointer;font:inherit}
 #pr .cov>h1{font-size:46pt;color:inherit}#pr .cov>h2{font-size:19pt;color:inherit}#pr .cov.cv-block>h1{color:var(--con,#fff)}#pr .cov.cv-modern>h1{color:var(--ct,var(--ca));font-size:56pt}#pr .cov.tb-band>h1,#pr .cov.tb-box>h1{color:inherit}#pr .cov.cv-grad>h1{color:#fff;font-size:54pt}#pr .cov.cv-split>h1{font-size:52pt}#pr .cov.cv-arch>h1{color:#fff;font-size:48pt}#pr .cov.cv-arch>h2{color:#fff}#pr .cov.cv-dots>h1{color:#fff;font-size:50pt}#pr .cov.cv-stripe>h1{font-size:54pt}
 #emp{display:none;margin:auto;text-align:center;color:#1d2530;flex-direction:column;gap:10px;align-items:center;padding:20px}#emp b{font-size:18px}#emp span{font-size:13px;color:#3b4757}#emp .eb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}#emp button{background:var(--ui2);color:var(--tx);border:1px solid var(--ln);border-radius:5px;padding:7px 14px;cursor:pointer}#emp #emn{background:var(--ac);color:#06201c;border-color:var(--ac);font-weight:700}body.noch #emp{display:flex}body.noch #zw{display:none}
+</style><style>
+#sdt{flex:none;width:18px;padding:0;border:0;border-right:1px solid var(--ln);border-radius:0;background:var(--ui);color:var(--tx);cursor:pointer;font-size:16px;line-height:1}
+#sdt:hover{background:var(--ui2)}
+#main.noside #side{display:none}
+@media(max-width:800px){#sdt{width:100%;height:24px;border-right:0;border-bottom:1px solid var(--ln)}}
 </style></head><body translate="no" class="notranslate">
 <div id="top"></div>
 <div id="main"><div id="side"><input id="q" placeholder="সব অধ্যায়ে খুঁজুন…"><div id="res"></div>
@@ -922,4 +927,14 @@ document.addEventListener('pointerdown',e=>{if(cpop.style.display=='block'&&!cpo
 document.addEventListener('keydown',e=>{if(e.key=='Escape')cpop.style.display='none'});
 document.execCommand('defaultParagraphSeparator',false,'p');
 document.execCommand('styleWithCSS',false,true);boot();
-</script></body></html>
+</script><script>
+(()=>{const m=document.getElementById('main'),side=document.getElementById('side'),b=document.createElement('button'),mq=matchMedia('(max-width:800px)');
+b.id='sdt';b.type='button';side.after(b);
+const paint=()=>{const off=m.classList.contains('noside');b.textContent=mq.matches?(off?'▾':'▴'):(off?'›':'‹');b.title=(off?'সাইডবার খুলুন':'সাইডবার বন্ধ করুন')+' (Ctrl+\\)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',!off)};
+const flip=()=>{const off=m.classList.toggle('noside');try{localStorage.bwside=off?'0':'1'}catch(e){}paint();dispatchEvent(new Event('resize'))};
+try{if(localStorage.bwside==='0')m.classList.add('noside')}catch(e){}
+b.onclick=flip;mq.addEventListener('change',paint);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='Backslash'){e.preventDefault();flip()}});
+paint()})();
+</script>
+</body></html>
